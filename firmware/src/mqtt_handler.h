@@ -23,9 +23,6 @@ public:
     // 发布心跳
     void publishHeartbeat();
     
-    // 处理控制消息
-    void processControlMessage(String payload);
-    
     // 获取控制指令
     bool hasNewCommand();
     String getLastCommand();
