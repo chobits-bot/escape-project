@@ -19,12 +19,6 @@ RUN npm run build
 
 FROM nginx:latest
 
-# 删除 nginx 默认配置（可选，如果你要完全用自己的配置）
-# RUN rm /etc/nginx/conf.d/default.conf
-
-# 换源
-RUN npm config set registry https://registry.npmmirror.com/
-
 # 将构建好的 Vue 静态文件复制到 Nginx 默认 html 目录
 COPY --from=builder /app/dist /usr/share/nginx/html
 
