@@ -3,6 +3,8 @@
 
 #include <Arduino.h>
 #include <DHT.h>
+#include <Wire.h>
+#include "ENS160.h"
 
 // ==================== 引脚定义 (严格对照吸顶灯4.0电路原理图) ====================
 
@@ -47,6 +49,7 @@
 
 // ==================== 全局对象声明 ====================
 extern DHT dht;
+extern DFRobot_ENS160_I2C ens160;
 extern bool buzzerState;
 extern bool fanState;
 extern uint8_t ledBrightness;
@@ -58,6 +61,7 @@ void initGPIO();
 void initPWM();
 void initADC();
 void initDHT();
+void initENS160();
 
 void setLED(bool state);
 void setLEDBrightness(uint8_t brightness);

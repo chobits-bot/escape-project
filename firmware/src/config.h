@@ -7,7 +7,7 @@
 
 // ==================== MQTT 配置 ====================
 // 本地开发: "172.20.133.66"  云服务器: 改为你的公网IP
-#define MQTT_BROKER     "172.20.133.66"
+#define MQTT_BROKER     "42.193.218.29"
 #define MQTT_PORT       1883
 #define MQTT_CLIENT_ID  "ESP32-CeilingLight-01"
 #define MQTT_USERNAME   ""
@@ -71,6 +71,8 @@
 // ==================== 告警阈值 ====================
 #define CURRENT_THRESHOLD   5.0     // 电流告警阈值 (A)
 #define TEMP_THRESHOLD      50.0    // 温度告警阈值 (℃)
+#define TVOC_THRESHOLD      500     // TVOC告警阈值 (ppb) - 烟雾/有害气体
+#define ECO2_THRESHOLD      1000    // CO2告警阈值 (ppm) - 烟雾浓度
 
 // ==================== PWM 默认值 ====================
 #define LED_DEFAULT_BRIGHTNESS  128     // 默认亮度 50%

@@ -73,6 +73,9 @@ void handleSerialCommands() {
         Serial.println("\n========== SENSOR STATUS ==========");
         Serial.printf("  Temperature:  %.1f C\n", isnan(t) ? -1 : t);
         Serial.printf("  Humidity:     %.1f %%\n", isnan(h) ? -1 : h);
+        Serial.printf("  AQI:          %d\n", ens160.getAQI());
+        Serial.printf("  TVOC:         %d ppb\n", ens160.getTVOC());
+        Serial.printf("  ECO2:         %d ppm\n", ens160.getECO2());
         Serial.printf("  Flame:        %s\n", flame == LOW ? "DETECTED" : "Normal");
         Serial.printf("  Current ADC:  %d (%.2fV)\n", rawCurrent, voltage);
         Serial.printf("  Buzzer:       %s\n", buzzerState ? "ON" : "OFF");
@@ -106,6 +109,16 @@ void collectAndPublishSensorData() {
     float t = dht.readTemperature();
     float h = dht.readHumidity();
 
+    // ENS160 空气质量读取
+    uint16_t tvoc = ens160.getTVOC();
+    uint16_t eco2 = ens160.getECO2();
+    uint8_t aqi = ens160.getAQI();
+
+    // 用温湿度补偿 ENS160
+    if (!isnan(t) && !isnan(h)) {
+        ens160.setTempAndHum(t, h);
+    }
+
     // 电流检测: ADC原始值 → 电压 (0-3.3V)
     int rawCurrent = analogRead(PIN_CURRENT);
     float currentVoltage = (rawCurrent / 4095.0) * 3.3;
@@ -119,16 +132,22 @@ void collectAndPublishSensorData() {
         fireFlag = true;
     }
 
+    // 烟雾/气体告警: TVOC过高或CO2过高判定为烟雾
+    if (tvoc > TVOC_THRESHOLD || eco2 > ECO2_THRESHOLD) {
+        fireFlag = true;
+        Serial.printf("[ALERT] Smoke detected! TVOC=%d ppb, ECO2=%d ppm\n", tvoc, eco2);
+    }
+
     float temp = isnan(t) ? 0 : t;
     float hum = isnan(h) ? 0 : h;
 
-    // MQTT发布 (AQI/TVOC/ECO2暂无硬件,填0)
+    // MQTT发布
     mqttHandler.publishSensorData(
         temp, hum,
-        0, 0, 0,           // AQI, TVOC, ECO2 (无硬件)
-        currentVoltage,     // 电流值
-        currentFlag,        // 电流异常标志
-        fireFlag,           // 火焰标志
+        aqi, tvoc, eco2,
+        currentVoltage,
+        currentFlag,
+        fireFlag,
         buzzerState ? 1 : 0
     );
 

@@ -3,6 +3,7 @@
 
 // ==================== 全局变量定义 ====================
 DHT dht(PIN_DHT, DHT22);
+DFRobot_ENS160_I2C ens160(&Wire, 0x53);
 bool buzzerState = false;
 bool fanState = false;
 uint8_t ledBrightness = 128;
@@ -65,6 +66,19 @@ void initADC() {
 void initDHT() {
     dht.begin();
     Serial.println("[INIT] DHT22 OK");
+}
+
+// ==================== ENS160 初始化 ====================
+void initENS160() {
+    Wire.begin(PIN_SDA, PIN_SCL);
+    int status = ens160.begin();
+    if (status == 0) {
+        Serial.println("[INIT] ENS160 OK - Air quality sensor ready");
+    } else if (status == -1) {
+        Serial.println("[INIT] ENS160 FAILED - Data bus error");
+    } else if (status == -2) {
+        Serial.println("[INIT] ENS160 FAILED - Chip version error");
+    }
 }
 
 // ==================== LED 控制 ====================
@@ -143,6 +157,12 @@ void hardwareTest() {
     float voltage = (rawCurrent / 4095.0) * 3.3;
     Serial.printf("[TEST] Current ADC: %d, Voltage: %.2fV\n", rawCurrent, voltage);
 
+    Serial.println("\n[TEST] ENS160 air quality...");
+    int ensStatus = ens160.getENS160Status();
+    Serial.printf("[TEST] ENS160 status: %d (0=normal, 1=warmup, 2=startup, 3=invalid)\n", ensStatus);
+    Serial.printf("[TEST] AQI: %d, TVOC: %d ppb, ECO2: %d ppm\n",
+                  ens160.getAQI(), ens160.getTVOC(), ens160.getECO2());
+
     Serial.println("\n========== TEST COMPLETE ==========\n");
 }
 
@@ -158,6 +178,7 @@ void initAll() {
     initPWM();
     initADC();
     initDHT();
+    initENS160();
 
     Serial.println("\n[INIT] All hardware initialized!");
     Serial.println("[INIT] Running hardware test...\n");
